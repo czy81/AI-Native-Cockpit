@@ -1,0 +1,25 @@
+# 依赖
+node_modules/
+
+# 构建产物
+cockpit/dist/
+cockpit/dist-single/
+*.tsbuildinfo
+
+# 环境变量与密钥（只上传 .env.example）
+.env
+.env.local
+cockpit/.env
+
+# 运行 / 测试数据：账号、密码哈希、登录票据、运行快照 —— 敏感，不上传
+cockpit/data/
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 打包出去的代码压缩包
+*.zip
+
+# 参考资料，不进版本管理
+UI参考/

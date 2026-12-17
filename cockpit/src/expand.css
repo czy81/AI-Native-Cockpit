@@ -1,0 +1,61 @@
+/* 看板卡片点开全屏（Expand.tsx）。深浅两套主题共用，颜色按 html[data-theme] 分开。
+   主题样式是后插进 <head> 的，这里的选择器都多套一层 .xp-root，压得住 .panel。 */
+.panel.xp-can { cursor: zoom-in; }
+.panel.xp-can:focus-visible { outline: 2px solid var(--orange, #ff9b3d); outline-offset: 2px; }
+.xp-btn { position: absolute; top: -9px; right: -9px; z-index: 3; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  padding: 0; cursor: pointer; opacity: 0; scale: .7; transition: opacity .2s, scale .25s cubic-bezier(.34, 1.56, .44, 1);
+  border: 1px solid rgba(255, 255, 255, .14); background: #1c2230; color: #cfd6e4; }
+html[data-theme=light] .xp-btn { border-color: rgba(30, 40, 80, .1); background: #fff; color: #44506a; box-shadow: 0 4px 12px rgba(30, 40, 80, .12); }
+.panel.xp-can:hover > .xp-btn, .xp-btn:focus-visible { opacity: 1; scale: 1; }
+@media (hover: none) { .xp-btn { opacity: .85; scale: 1; } }
+
+.xp-root { position: fixed; inset: 0; z-index: 120; }
+.xp-root .xp-mask { position: absolute; inset: 0; background: rgba(4, 6, 12, .62); }
+html[data-theme=light] .xp-root .xp-mask { background: rgba(30, 40, 80, .28); }
+.xp-root .xp-sheet { position: absolute; inset: 24px; max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; padding: 22px 24px 22px 24px;
+  border-radius: 18px; overflow: hidden; animation: none; visibility: visible; will-change: transform;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
+html[data-theme=dark] .xp-root .xp-sheet { background: #0e141f; border-color: rgba(255, 255, 255, .1); }
+html[data-theme=light] .xp-root .xp-sheet { background: rgba(255, 255, 255, .9); box-shadow: 0 30px 80px rgba(30, 40, 80, .25), inset 0 1px 0 #fff; }
+/* 关闭：右上角 96×96 的透明点击区（原来 32 的 3 倍），中间 48 的圆按钮（原来的 1.5 倍） */
+.xp-bar { position: absolute; top: 0; right: 0; z-index: 2; }
+.xp-x { width: 96px; height: 96px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; color: inherit; border-top-right-radius: 18px; }
+.xp-x > span { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: rgba(140, 150, 170, .16); transition: background .2s, scale .2s; }
+.xp-x:hover > span { background: rgba(140, 150, 170, .3); scale: 1.06; }
+.xp-x:active > span { scale: .94; }
+.xp-x:focus-visible { outline: none; }
+.xp-x:focus-visible > span { outline: 2px solid var(--orange, #ff9b3d); outline-offset: 2px; }
+/* 标题行右边的字让开关闭按钮 */
+.xp-zoom > .panel-h { padding-right: 64px; }
+.xp-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+/* 全屏里的小字再大一号（卡片里这些字号写在行内样式里，只能用 !important 压） */
+.xp-zoom .panel-h { font-size: 15px; }
+.xp-zoom .panel-h .sub, .xp-zoom .panel-h .right { font-size: 13px; }
+.xp-zoom .big { font-size: 36px !important; }
+.xp-zoom .big .muted, .xp-zoom .big ~ .muted { font-size: 15px !important; }
+.xp-zoom .kv { gap: 14px !important; margin: 14px 0 !important; }
+.xp-zoom .kv .dim { font-size: 13px !important; }
+.xp-zoom .kv .mono { font-size: 19px !important; font-weight: 600; }
+.xp-zoom .note { font-size: 13.5px; }
+.xp-zoom .dim[style*="font-size: 11px"], .xp-zoom .muted[style*="font-size: 12.5px"] { font-size: 14px !important; }
+.xp-zoom .hb-l { font-size: 14px !important; }
+.xp-zoom .hb-l .dim { font-size: 12px !important; }
+.xp-zoom .hb-v { font-size: 14px !important; }
+.xp-zoom table { font-size: 13.5px !important; }
+
+/* 全屏里内容整体放大（.xp-zoom 的 zoom 由 Expand.tsx 按屏幕宽度算）；图例再大一号、用各自的颜色写 */
+.xp-body .legend { font-size: 13px; font-weight: 600; gap: 8px 22px; margin-bottom: 12px; }
+.xp-body .legend .dot { width: 9px; height: 9px; }
+.xp-body .legend span[style*="--lc"], .xp-body .lc { color: var(--lc); font-weight: 600; }
+html[data-theme=light] .xp-body .legend span[style*="--lc"], html[data-theme=light] .xp-body .lc { color: color-mix(in srgb, var(--lc) 80%, #1d2433); }
+/* 对比图上面的「全部 / 各家」按钮兼做图例：放大后字的大小、粗细、颜色和上面的图例一样 */
+.xp-body .item-pick { margin-bottom: 12px; }
+.xp-body .item-pick button { font-size: 13px; font-weight: 600; padding: 6px 14px; }
+.xp-body .item-pick .dot { width: 9px; height: 9px; }
+.xp-body .item-pick button[style*="--lc"] { color: var(--lc); }
+html[data-theme=light] .xp-body .item-pick button[style*="--lc"] { color: color-mix(in srgb, var(--lc) 80%, #1d2433); }
+
+@media (max-width: 760px) {
+  .xp-root .xp-sheet { inset: 0; border-radius: 0; padding: calc(16px + env(safe-area-inset-top, 0px)) 14px calc(16px + env(safe-area-inset-bottom, 0px)) 14px; }
+  .xp-bar { top: env(safe-area-inset-top, 0px); }
+}

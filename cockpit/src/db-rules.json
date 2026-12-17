@@ -1,0 +1,12 @@
+{
+  "rules": [
+    { "path": "cockpit", "read": "admin", "write": "admin" },
+    { "path": "pub", "read": "view", "write": "admin" },
+    { "path": "people", "read": "view", "write": "admin" },
+    { "path": "people/{self}", "read": "view", "write": "interact" },
+    { "path": "leads", "read": "view", "write": "admin" },
+    { "path": "leads/{self}", "read": "view", "write": "interact" },
+    { "path": "subs", "read": "admin", "write": "admin" },
+    { "path": "subs/{self}", "read": "view", "write": "interact" }
+  ]
+}

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>在线版测试（模拟 claude.ai 平台）</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- 只用于本地测试在线版的流程：用假数据库和假 Claude 代替 claude.ai 平台。不会被打包发布。
+         数据存在这个浏览器的 localStorage 里，几个标签页共用一份，模拟几个人同时在用。
+         ?as=founder（默认，页面所有者）· ?as=王磊（参与者，能注册上报）· ?as=view:李四（只能查看）· ?as=editor:x（编辑者）
+         数据库规则和发布时声明的一样（src/db-rules.json）。清空：localStorage.removeItem('mockdb') -->
+    <script>
+      const KEY = 'mockdb';
+      const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+      let store = load();
+      const save = () => localStorage.setItem(KEY, JSON.stringify(store));
+      const as = new URLSearchParams(location.search).get('as') || 'founder';
+      const [lvName, who] = as.includes(':') ? as.split(':') : [as === 'founder' ? 'owner' : 'interact', as];
+      const LV = { view: 0, interact: 1, admin: 2, editor: 2, owner: 3 };
+      const level = LV[lvName] ?? 1;
+      const self = as === 'founder' ? 'u-founder' : 'u-' + encodeURIComponent(who).replace(/%/g, '');
+      let rules = [];
+      const rulesReady = fetch('/src/db-rules.json').then((r) => r.json()).then((j) => { rules = j.rules; });
+      const need = (path, op) => {
+        const seg = path.split('/');
+        let best = { depth: 0, lv: op === 'read' ? 0 : 1 };
+        for (const r of rules) {
+          const rs = r.path.split('/');
+          const isSelf = rs[rs.length - 1] === '{self}';
+          const pre = isSelf ? rs.slice(0, -1) : rs;
+          if (pre.some((x, i) => seg[i] !== x)) continue;
+          if (isSelf && seg[pre.length] !== self) continue;
+          if (isSelf && seg.length <= pre.length) continue;
+          const depth = rs.length;
+          const v = r[op] != null ? LV[r[op]] : null;
+          if (v == null) continue;
+          if (depth > best.depth) best = { depth, lv: v };
+        }
+        return best.lv;
+      };
+      const can = (path, op) => level >= need(path, op);
+      const snap = (p) => { const ok = can(p, 'read') && p in store; return { id: p.split('/').pop(), exists: ok, data: () => (ok ? store[p] : undefined), metadata: { fromCache: false } }; };
+      const docL = {}; const colL = {};
+      const kids = (c) => Object.keys(store).filter((p) => p.startsWith(c + '/') && p.split('/').length === c.split('/').length + 1).sort();
+      const colSnap = (c) => { const docs = kids(c).map(snap).filter((d) => d.exists); return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false }, docChanges: () => [] }; };
+      const fire = (p) => {
+        (docL[p] || []).forEach((f) => f(snap(p)));
+        const c = p.split('/').slice(0, -1).join('/');
+        (colL[c] || []).forEach((f) => f(colSnap(c)));
+      };
+      addEventListener('storage', (e) => { if (e.key !== KEY) return; const old = store; store = load(); new Set([...Object.keys(old), ...Object.keys(store)]).forEach((p) => { if (JSON.stringify(old[p]) !== JSON.stringify(store[p])) fire(p); }); });
+      const deny = () => Promise.reject({ code: 'invalid_argument', message: 'rule' });
+      const doc = (p) => ({
+        id: p.split('/').pop(), path: p,
+        get: async () => { await rulesReady; return snap(p); },
+        set: async (d) => { await rulesReady; if (!can(p, 'write')) return deny(); store[p] = JSON.parse(JSON.stringify(d)); save(); fire(p); },
+        delete: async () => { await rulesReady; if (!can(p, 'write')) return deny(); delete store[p]; save(); fire(p); },
+        onSnapshot: (next) => { (docL[p] ||= []).push(next); rulesReady.then(() => setTimeout(() => next(snap(p)), 0)); return () => { docL[p] = docL[p].filter((f) => f !== next); }; },
+        acquire: async () => ({ acquired: true }),
+      });
+      const collection = (c) => ({
+        path: c, doc: (id) => doc(c + '/' + id),
+        onSnapshot: (next) => { (colL[c] ||= []).push(next); rulesReady.then(() => setTimeout(() => next(colSnap(c)), 0)); return () => { colL[c] = colL[c].filter((f) => f !== next); }; },
+      });
+      const ids = (s, re) => [...s.matchAll(re)].map((m) => m[1]);
+      window.__calls = [];
+      const sample = { json: async (prompt, opts) => {
+        window.__calls.push({ tier: opts && opts.modelTier, head: prompt.slice(prompt.indexOf('你是'), prompt.indexOf('你是') + 30) });
+        await new Promise((r) => setTimeout(r, 200));
+        if (prompt.includes('请写这次上岗的日报')) return { summary: '（假 Claude）数据都看过了，客服今天咨询量正常', highlights: ['咨询量和昨天持平'], issues: prompt.includes('「电商 Agent」') ? [{ title: '（假）有一位客户要求退款 $25', pri: 'P0' }] : [] };
+        if (prompt.includes('对每个问题做一个决定')) return { note: '处理完了', actions: ids(prompt, /\[(i\d+)\]/g).map((id) => ({ issueId: id, kind: 'escalate', dept: '电商', text: '（假）客户要求退款 $25，是否同意', pri: 'P0' })) };
+        if (prompt.includes('为每件事给出执行安排')) return { items: ids(prompt, /\[(t\d+)\]/g).map((id) => ({ todoId: id, dept: '电商', plan: '（假）按创始人的意思执行' })) };
+        if (prompt.includes('例行汇报')) return { text: '（假）一切正常' };
+        if (prompt.includes('你是知识管家')) return {
+          entries: [{ title: '（假）退款处理', body: '（假）$50 以下的退款由电商 Agent 直接同意，超过的报创始人。' }],
+          proposals: prompt.includes('退款') ? [{ title: '（假）小额退款直接办', body: '（假）$50 以下的退款不再报创始人，电商 Agent 直接同意并记录。', why: '（假）今天又为 $25 的退款拍了一次板' }] : [],
+        };
+        return { entries: [] };
+      } };
+      const user = {
+        id: async () => self, me: async () => ({ id: self }), isOwner: async () => level >= 3, canEdit: async () => level >= 2,
+        can: async (n) => (n === 'data.write' ? level >= 1 : null), profiles: async () => ({}),
+      };
+      window.claude = { use: async (n) => (n === 'db' ? { doc, collection } : n === 'sample' ? sample : n === 'user' ? user : null) };
+      window.__store = () => store;
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
