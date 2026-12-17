@@ -1,9 +1,9 @@
-## 改了什么
+## 무엇을 바꿨나요
 
-## 为什么
+## 왜 바꿨나요
 
-## 怎么验证的
+## 어떻게 확인했나요
 
-- [ ] `npm run check` 通过
-- [ ] `npm run build` 通过
-- [ ] 没有提交 `.env`、`cockpit/data/` 或真实数据
+- [ ] `npm run check` 통과
+- [ ] `npm run build` 통과
+- [ ] `.env`, `cockpit/data/`, 실제 데이터를 커밋하지 않음

@@ -1,42 +1,42 @@
-# 参与贡献
+# 기여 가이드
 
-欢迎提 Issue 和 Pull Request。提交前请看完下面的规则。
+Issue와 Pull Request를 환영합니다. 올리기 전에 아래 규칙을 읽어 주세요.
 
-## 绝对不要提交
+## 절대 커밋하지 말 것
 
-- `cockpit/.env`（API Key、SMTP 授权码、微信 AppSecret 等）
-- `cockpit/data/` 下的任何文件（账号、密码哈希、登录票据、运行数据、上传的原文件）
-- 真实的客户、员工、店铺数据；示例数据一律用虚构的
+- `cockpit/.env`(API 키, SMTP 인증 코드, 위챗 AppSecret 등)
+- `cockpit/data/` 아래의 모든 파일(계정, 비밀번호 해시, 로그인 토큰, 실행 데이터, 업로드 원본 파일)
+- 실제 고객·직원·매장 데이터. 예시 데이터는 반드시 가상의 것을 사용
 
-这些路径已经写在 `.gitignore` 里，请不要用 `git add -f` 绕过。
+이 경로들은 `.gitignore`에 들어 있습니다. `git add -f`로 우회하지 마세요.
 
-## 开发流程
+## 개발 순서
 
-1. Fork 本仓库，从 `main` 新建分支，名字用 `feat/简短说明` 或 `fix/简短说明`
-2. 改完在 `cockpit/` 下运行，确认通过：
+1. 저장소를 Fork하고 `main`에서 새 브랜치를 만드세요. 이름은 `feat/간단한-설명` 또는 `fix/간단한-설명`
+2. 수정한 뒤 `cockpit/`에서 아래 명령이 통과하는지 확인하세요.
    ```bash
    npm run check
    npm run build
    ```
-3. 提交 Pull Request 到 `main`，说明改了什么、为什么改、怎么验证的
+3. `main`으로 Pull Request를 올리고, 무엇을 왜 바꿨는지, 어떻게 확인했는지 적어 주세요
 
-## 代码约定
+## 코드 규칙
 
-- `cockpit/src/engine/` 里的文件浏览器和 Node 后台都会直接运行：只用 `import type` 引类型，相对路径要带 `.ts` 后缀
-- 图表手写 SVG，不引入图表库
-- 新加依赖前先在 Issue 里说明理由
+- `cockpit/src/engine/`의 파일은 브라우저와 Node 백엔드에서 모두 직접 실행됩니다. 타입은 `import type`으로만 가져오고, 상대 경로에는 `.ts` 확장자를 붙이세요
+- 차트는 SVG로 직접 그립니다. 차트 라이브러리를 추가하지 마세요
+- 새 의존성을 추가하기 전에 Issue에서 이유를 먼저 설명해 주세요
 
-## 需要特别说明的改动
+## 설명이 꼭 필요한 변경
 
-改动以下文件时，请在 PR 里写清楚改了哪条判断、会影响谁：
+아래 파일을 바꿀 때는 PR에 어떤 판단을 바꿨고 누구에게 영향이 가는지 분명히 적어 주세요.
 
-- 登录和权限：`cockpit/server/accounts.ts`、`wx.ts`、`index.ts`
-- 上传和文件读取：`cockpit/server/uploads.ts`
+- 로그인과 권한: `cockpit/server/accounts.ts`, `wx.ts`, `index.ts`
+- 업로드와 파일 읽기: `cockpit/server/uploads.ts`
 
-## 提交信息
+## 커밋 메시지
 
-一行说清楚做了什么，例如 `fix(上报页)：手机上日期选择不再错位`。
+무엇을 했는지 한 줄로 분명하게 적으세요. 예: `fix(보고 페이지): 휴대폰에서 날짜 선택이 어긋나던 문제 수정`
 
-## 许可证
+## 라이선스
 
-提交的代码默认按本仓库的 [MIT 许可证](LICENSE) 发布。
+기여한 코드는 이 저장소의 [MIT 라이선스](LICENSE)로 배포됩니다.
