@@ -479,7 +479,7 @@ function cleanLines(v: unknown): Line[] {
   }).filter((l) => l.name && (l.qty || l.amt));
 }
 
-/** 一条上报生效：主数字进图表；是今天的，卡片上的小数、板块（星沙湾的餐厅）也跟着变 */
+/** 一条上报生效：主数字进图表；是今天的，卡片上的小数、板块（별모래만的餐厅）也跟着变 */
 function applySub(w: World, d: Dept, it: Item, sub: Submission, fields: Field[]) {
   const main = fields.find((f) => f.main);
   const today = sub.day === dateKey();

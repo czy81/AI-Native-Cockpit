@@ -238,7 +238,7 @@ function Detail({ h, onGo }: { h: Hover; onGo: (t: string) => void }) {
   const it: Item | undefined = d.items.find((x) => x.id === h.item);
   if (!it) return null;
   if (it.parts?.length) {
-    // 分板块的子项（星沙湾 = 景区 + 餐厅）：每个板块各取两项指标
+    // 分板块的子项（별모래만 = 景区 + 餐厅）：每个板块各取两项指标
     const pick = (n: number, k: number) => { const p = it.parts![n]; const m = p?.metrics[k]; return m ? [p.name + ' · ' + m[0], m[1], m[2]] as [string, string, string?] : null; };
     const ms = [pick(0, 1), pick(0, 0), pick(1, 1), pick(1, 3)].filter(Boolean) as [string, string, string?][];
     return <Card color={d.color} title={`${it.name} · ${it.parts.map((p) => p.name).join(' + ')}`} status={d.name.replace(' Agent', '')} series={itemSeries(it)} metrics={ms} note={it.note} onMore={() => onGo(tabFor(d))} />;

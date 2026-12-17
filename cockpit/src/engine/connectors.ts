@@ -1,6 +1,6 @@
 // 数据接入：每个子项从哪里拿数。
 // mock＝演示数据；manual＝你手动填；github＝GitHub 仓库星数；json＝任意网址返回的 JSON 里取一个字段。
-// 跨境店 / 手作店 / 独立站 / 短视频等平台需要你的店铺授权，接入前先用"手动填写"。
+// 해외몰 / 핸드메이드몰 / 자사몰 / 숏폼 등 플랫폼需要你的店铺授权，接入前先用"手动填写"。
 import type { Item } from './types.ts';
 import { dateKey, fmtNum, weekAxis } from './util.ts';
 

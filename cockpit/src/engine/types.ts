@@ -32,7 +32,7 @@ export interface Item {
   kind?: 'flow' | 'level'; // flow＝每天发生的量（销售额）；level＝累计值（星数、粉丝），图表画每天的增量
   points?: Record<string, number>; // 真实数据：日期 → 数值
   manual?: number | null; // 手动填写的最新值
-  parts?: ItemPart[]; // 子项里面再分的板块（比如星沙湾 = 景区 + 餐厅）
+  parts?: ItemPart[]; // 子项里面再分的板块（比如별모래만 = 景区 + 餐厅）
   extra?: CustomField[]; // 店长给这个点位加的上报项
   drops?: Record<string, FieldDrop>; // 上报项的删除：等批准 / 已删
   goods?: Goods[]; // 购物店的货品清单（带库存）
@@ -59,7 +59,7 @@ export interface CustomField {
   label: string;
   unit: string;
   type: FieldType;
-  section?: string; // 分两段的点位（星沙湾）：加在哪一段
+  section?: string; // 分两段的点位（별모래만）：加在哪一段
   hint?: string;
   by: string; // 谁加的
   at: string; // ISO

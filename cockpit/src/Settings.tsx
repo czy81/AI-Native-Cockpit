@@ -178,7 +178,7 @@ export default function Settings() {
 }
 
 /** 比较"有没有改动"时不看运行中会变的字段 */
-/** 景区部门：每个景区、每个板块（星沙湾的景区、餐厅）最多接待多少人。「今天的承载率」用今天的人数 ÷ 它 */
+/** 景区部门：每个景区、每个板块（별모래만的景区、餐厅）最多接待多少人。「今天的承载率」用今天的人数 ÷ 它 */
 /** 卡片小字里原来写的承载（「承载 6,000」→「6,000」），设置里没填时提示现在按多少算 */
 const capWas = (m: Item['metrics']) => String(m.find(([, , s]) => /^承载/.test(String(s ?? '')))?.[2] ?? '').replace('承载', '').trim();
 function CapEdit({ d, onItem }: { d: Dept; onItem: (iid: string, p: Partial<Item>) => void }) {

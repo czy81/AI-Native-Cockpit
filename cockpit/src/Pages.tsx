@@ -191,9 +191,9 @@ function EcomSummary() {
       <div className="section-title">电商经营<span className="sub">本周到今天 · 四家店</span></div>
       <div className="grid g4">
         <Kpi c="#ff9b3d" l="本周销售" v="$412.50" s="上周全周 $268.30" sensitive />
-        <Kpi c="#2fd48a" l="本周毛利" v="$51.20" s="毛利率 12% · 只算得出跨境店" sensitive />
-        <Kpi c="#3aa0ff" l="订单 · 件数" v="13 单 · 16 件" s="手作店 11 单" />
-        <Kpi c="#8b7bff" l="代发厂 履约" v="4 单" s="平均 3.2 天发货" />
+        <Kpi c="#2fd48a" l="本周毛利" v="$51.20" s="총이익률 12% · 해외몰만 계산 가능" sensitive />
+        <Kpi c="#3aa0ff" l="订单 · 件数" v="13건 · 16개" s="핸드메이드몰 11건" />
+        <Kpi c="#8b7bff" l="위탁 생산 발송" v="4건" s="평균 3.2일 만에 발송" />
       </div>
       <div className="grid g2" style={{ marginTop: 14 }}>
         <Card>
@@ -203,8 +203,8 @@ function EcomSummary() {
         </Card>
         <Card>
           <div className="panel-h">店铺 A 本周一单赚多少<span className="sub">下单金额 → 平台费 → 成本 → 毛利</span></div>
-          <S><Waterfall steps={[{ label: '下单金额', value: 96.4, kind: 'total' }, { label: '平台费', sub: '佣金+物流', value: 14.2, kind: 'minus' }, { label: '代发厂 成本', sub: '按 50% 估', value: 31, kind: 'minus' }, { label: '毛利', value: 51.2, kind: 'result' }]} /></S>
-          <div className="note">店铺 B（手作店）费用要授权才读得到，毛利暂时算不出；店铺 C、D 刚开，本周还没出单。</div>
+          <S><Waterfall steps={[{ label: '下单金额', value: 96.4, kind: 'total' }, { label: '平台费', sub: '佣金+物流', value: 14.2, kind: 'minus' }, { label: '위탁 생산 원가', sub: '按 50% 估', value: 31, kind: 'minus' }, { label: '毛利', value: 51.2, kind: 'result' }]} /></S>
+          <div className="note">매장 B(핸드메이드몰)는 수수료를 권한을 받아야 읽을 수 있어 총이익을 아직 계산하지 못합니다. 매장 C, D는 막 열어 이번 주 주문이 없습니다.</div>
         </Card>
       </div>
     </>
@@ -226,10 +226,10 @@ function Effects() {
           <div className="panel-h">内容<Updated t="08:16" /></div>
           <div><span className="big"><Roll>95,048</Roll></span> <span className="muted" style={{ fontSize: 12 }}>粉丝 · 本周 <b className="up">+80</b></span></div>
           <div className="dim" style={{ fontSize: 11, margin: '4px 0 12px' }}>本周新增播放 / 阅读 / 曝光 11,450</div>
-          <HBars rows={[['短视频主号', 10872, '+74', 'up'], ['中视频号', 383, '+7', 'up'], ['海外号', 178, '−3', 'down'], ['直播号', 137, '+1', 'up'], ['图文号', 53, '+1', 'up']].map(([l, v, dl, tone], i) => ({
+          <HBars rows={[['숏폼 본계정', 10872, '+74', 'up'], ['롱폼 채널', 383, '+7', 'up'], ['해외 계정', 178, '−3', 'down'], ['라이브 계정', 137, '+1', 'up'], ['블로그', 53, '+1', 'up']].map(([l, v, dl, tone], i) => ({
             label: l as string, value: v as number, color: ['#3aa0ff', '#ff5fa2', '#c3cedd', '#ffb13d', '#2fd48a'][i], right: <span>{(v as number).toLocaleString()} <span className={tone as string}>{dl} 粉</span></span>,
           }))} />
-          <div className="note">合计含全部 6 个号；短视频副号本周没变化。数据每天 3 次采集，按快照相减出增量。</div>
+          <div className="note">합계는 계정 6개 전체입니다. 숏폼 부계정은 이번 주 변화가 없습니다. 하루 3번 수집하고 스냅숏 차이로 증가분을 계산합니다.</div>
         </Card>}
         {o && <Card>
           <div className="panel-h">景区<Updated t={o.last} /></div>
@@ -281,7 +281,7 @@ export function Ecom({ d }: { d: Dept }) {
         <Kpi c="#ff9b3d" l="本周销售" v="$412.50" s="上周全周 $268.30" sensitive />
         <Kpi c="#2fd48a" l="本周毛利" v="$51.20" s="毛利率 12%" sensitive />
         <Kpi c="#3aa0ff" l="本周订单" v="13 单" s="16 件" />
-        <Kpi c="#8b7bff" l="代发厂 履约" v="4 单" s="10/21 起" />
+        <Kpi c="#8b7bff" l="위탁 생산 발송" v="4건" s="10/21부터" />
       </div>
       <Card style={{ marginTop: 14 }}>
         <div className="panel-h">各店每日销售<span className="sub">本周 vs 上周</span></div>
@@ -294,7 +294,7 @@ export function Ecom({ d }: { d: Dept }) {
             <Card>
               <div className="panel-h">{i === 0 ? '本周一单赚多少' : '每天销售'}</div>
               {i === 0
-                ? <S><Waterfall steps={[{ label: '下单金额', value: 96.4, kind: 'total' }, { label: '平台费', value: 14.2, kind: 'minus' }, { label: '代发厂 成本', value: 31, kind: 'minus' }, { label: '毛利', value: 51.2, kind: 'result' }]} /></S>
+                ? <S><Waterfall steps={[{ label: '下单金额', value: 96.4, kind: 'total' }, { label: '平台费', value: 14.2, kind: 'minus' }, { label: '위탁 생산 원가', value: 31, kind: 'minus' }, { label: '毛利', value: 51.2, kind: 'result' }]} /></S>
                 : <S><WeekBars series={it.series} colors={shopColors[i]} height={170} /></S>}
               <div className="grid g4" style={{ marginTop: 10 }}>{it.metrics.map(([l, v, s2]) => <Kpi key={l} c={shopColors[i]} l={l} v={v} s={s2} sensitive={it.sensitive} />)}</div>
             </Card>
@@ -306,7 +306,7 @@ export function Ecom({ d }: { d: Dept }) {
           </div>
         </div>
       ))}
-      <div className="section-title">两家新店<span className="sub">独立站 刚开，访问量还不大</span></div>
+      <div className="section-title">两家新店<span className="sub">자사몰을 막 열어 방문이 아직 적습니다</span></div>
       <div className="grid g2">
         {d.items.slice(2).map((it, i) => (
           <Card key={it.id}>
@@ -332,7 +332,7 @@ export function Content({ d }: { d: Dept }) {
       <div className="grid g4">
         <Kpi c="#3aa0ff" l="粉丝合计（6 个号）" v="95,048" s="10 月起累计" />
         <Kpi c="#2fd48a" l="本周新增粉丝" v="+80" s="上周全周 +62" />
-        <Kpi c="#ff6a2c" l="本周新增播放 / 阅读 / 曝光" v="11,450" s="短视频主号占 95%" />
+        <Kpi c="#ff6a2c" l="本周新增播放 / 阅读 / 曝光" v="11,450" s="숏폼 본계정이 95%" />
         <Kpi c={tc('#8592a8', '#8A8F9C')} l="本周新发" v="0 条" s="3 天没发了" />
       </div>
       <Card style={{ marginTop: 14 }}>
@@ -343,7 +343,7 @@ export function Content({ d }: { d: Dept }) {
         <Card><div className="panel-h">粉丝构成</div>
           <HBars rows={d.items.map((it, i) => ({ label: it.name, value: numOf(it.value), color: colors[i], right: it.value }))} /></Card>
         <Card><div className="panel-h">本周新增粉丝</div>
-          <HBars rows={[['短视频主号', 74], ['中视频号', 7], ['直播号', 1], ['图文号', 1], ['短视频副号', 0], ['海外号', -3]].map(([l, v], i) => ({ label: l as string, value: Math.abs(v as number), color: (v as number) < 0 ? '#ff5468' : colors[i], right: <span className={(v as number) < 0 ? 'down' : 'up'}>{(v as number) > 0 ? '+' : ''}{v}</span> }))} /></Card>
+          <HBars rows={[['숏폼 본계정', 74], ['롱폼 채널', 7], ['라이브 계정', 1], ['블로그', 1], ['숏폼 부계정', 0], ['해외 계정', -3]].map(([l, v], i) => ({ label: l as string, value: Math.abs(v as number), color: (v as number) < 0 ? '#ff5468' : colors[i], right: <span className={(v as number) < 0 ? 'down' : 'up'}>{(v as number) > 0 ? '+' : ''}{v}</span> }))} /></Card>
       </div>
       <div className="section-title">各账号</div>
       <div className="grid g3">
@@ -364,7 +364,7 @@ export function Content({ d }: { d: Dept }) {
 export function Scenic({ d }: { d: Dept }) {
   const t = useToday(d.id);
   // 今天的人数 ÷ 承载上限：到 85% 景区 Agent 会报 CEO。
-  // 每个要上报的板块只要有人数（入园、就餐……）就单独一行；星沙湾这种分板块的，景区、餐厅各一行。
+  // 每个要上报的板块只要有人数（入园、就餐……）就单独一行；별모래만这种分板块的，景区、餐厅各一行。
   // 承载上限＝设置里填的「最多接待人数」；没填就看那一项的小字（「承载 6,000」）；都没有的只显示人数，不算百分比
   const load = d.items.flatMap((it, i) => {
     const secs = it.parts?.length
@@ -386,7 +386,7 @@ export function Scenic({ d }: { d: Dept }) {
       <SiteReports dept={d} />
       <div className="grid g4" style={{ marginTop: 14 }}>
         <Kpi c="#38d27a" l={`本周游客（${d.items.length} 个景区）`} v={d.big} s="上周全周 52,410" />
-        <Kpi c="#5cc8ff" l="今日入园" v={t.n ? t.sum('visitors').toLocaleString('en-US') : '5,106'} s={t.n ? `今天 ${t.n}/${d.items.length} 个景区已上报` : '雪境乐园占 43%'} />
+        <Kpi c="#5cc8ff" l="今日入园" v={t.n ? t.sum('visitors').toLocaleString('en-US') : '5,106'} s={t.n ? `今天 ${t.n}/${d.items.length} 个景区已上报` : '눈꽃랜드가 43%'} />
         <Kpi c="#ffb13d" l={t.n ? '今日门票收入' : '本周门票收入'} v={t.n ? money(t.sum('ticket')) : '¥186.4万'} s={t.n ? `二次消费 ${money(t.sum('extra'))}` : '二次消费另计 ¥42.7万'} sensitive />
         <Kpi c="#ff7eb6" l="平均评分" v={t.avg('score') != null ? t.avg('score')!.toFixed(1) : '4.6'} s={t.n ? `今天上报 · 差评 ${t.sum('bad')} 条` : '本周差评 12 条'} />
       </div>
@@ -398,9 +398,9 @@ export function Scenic({ d }: { d: Dept }) {
             right: pct != null
               ? <span>{now.toLocaleString()} / {cap.toLocaleString()} <span className={pct >= 85 ? 'down' : 'muted'}>{pct}%</span></span>
               : <span>{now.toLocaleString()} 人 <span className="muted">{what} · 设置里还没填最多接待人数</span></span> }))} />
-          <div className="note">周六雪境乐园预计超过 85%，已报 CEO 加开 2 个检票口（PT-0002）。</div></Card>
+          <div className="note">토요일 눈꽃랜드 예상 방문객이 85%를 넘어, 개찰구 2곳 추가를 CEO에게 보고했습니다(PT-0002).</div></Card>
       </div>
-      <div className="section-title">各景区<span className="sub">星沙湾分景区和餐厅两个板块，单独一行</span></div>
+      <div className="section-title">各景区<span className="sub">별모래만은 관광지와 레스토랑 두 구역을 따로 표시</span></div>
       <div className="grid g3">
         {d.items.map((it, i) => !it.parts?.length && (
           <Card key={it.id}>
@@ -442,8 +442,8 @@ export function Scenic({ d }: { d: Dept }) {
 export function Shop({ d }: { d: Dept }) {
   const t = useToday(d.id);
   const hot: [string, number][][] = [
-    [['绿茶', 46], ['红茶', 28], ['茶具', 17], ['茶点', 9]],
-    [['明信片', 41], ['冰箱贴', 33], ['帆布包', 16], ['手账本', 10]],
+    [['녹차', 46], ['홍차', 28], ['다기', 17], ['다과', 9]],
+    [['엽서', 41], ['냉장고 자석', 33], ['에코백', 16], ['다이어리', 10]],
   ];
   return (
     <>
@@ -452,16 +452,16 @@ export function Shop({ d }: { d: Dept }) {
       <SiteReports dept={d} />
       <div className="grid g4" style={{ marginTop: 14 }}>
         <Kpi c="#ff5468" l={`本周销售（${d.items.length} 家店）`} v={d.big} s="上周全周 ¥41.2万" sensitive />
-        <Kpi c="#3aa0ff" l={t.n ? '今日进店' : '进店人数'} v={t.n ? t.sum('visits').toLocaleString('en-US') : '3,412'} s={t.n ? `今天 ${t.n}/${d.items.length} 家店已上报 · 成交 ${t.sum('orders')} 单` : '团队 86 个'} />
-        <Kpi c="#2fd48a" l={t.n ? '今日成交率' : '成交率'} v={t.n && t.sum('visits') ? `${((t.sum('orders') / t.sum('visits')) * 100).toFixed(1)}%` : '18.6%'} s={t.n ? `今天 ${t.sum('orders')} 单 / 进店 ${t.sum('visits')} 人` : '635 单'} />
-        <Kpi c="#ffb13d" l={t.n ? '今日客单价' : '客单价'} v={t.n && t.sum('orders') ? money(Math.round(t.sum('sales') / t.sum('orders'))) : '¥450'} s={t.n ? `今天销售 ${money(t.sum('sales'))}` : '茶叶 ¥473 · 文创 ¥434'} sensitive />
+        <Kpi c="#3aa0ff" l={t.n ? '今日进店' : '进店人数'} v={t.n ? t.sum('visits').toLocaleString('en-US') : '3,412'} s={t.n ? `今天 ${t.n}/${d.items.length} 家店已上报 · 成交 ${t.sum('orders')} 单` : '단체 86팀'} />
+        <Kpi c="#2fd48a" l={t.n ? '今日成交率' : '成交率'} v={t.n && t.sum('visits') ? `${((t.sum('orders') / t.sum('visits')) * 100).toFixed(1)}%` : '18.6%'} s={t.n ? `今天 ${t.sum('orders')} 单 / 进店 ${t.sum('visits')} 人` : '635건'} />
+        <Kpi c="#ffb13d" l={t.n ? '今日客单价' : '客单价'} v={t.n && t.sum('orders') ? money(Math.round(t.sum('sales') / t.sum('orders'))) : '¥450'} s={t.n ? `今天销售 ${money(t.sum('sales'))}` : '찻집 ¥473 · 기념품점 ¥434'} sensitive />
       </div>
       <div className="grid g2" style={{ marginTop: 14 }}>
         <Card><div className="panel-h">两家店每天销售<span className="sub">元 · 按店堆叠</span></div>
-          <ItemBars names={d.items.map((it) => `${it.name}店`)} series={d.items.map(itemSeries)} colors={storeColors} hide /></Card>
+          <ItemBars names={d.items.map((it) => it.name)} series={d.items.map(itemSeries)} colors={storeColors} hide /></Card>
         <Card><div className="panel-h">一单赚多少<span className="sub">客单价 → 进货成本 → 返点 → 毛利</span></div>
           <S><Waterfall steps={[{ label: '客单价', value: 450, kind: 'total' }, { label: '进货成本', value: 180, kind: 'minus' }, { label: '旅行社返点', sub: '约 30%', value: 135, kind: 'minus' }, { label: '毛利', value: 135, kind: 'result' }]} cur="¥" /></S>
-          <div className="note">返点按团队结算单核对，对不上的由购物店 Agent 报 CEO。</div></Card>
+          <div className="note">리베이트는 단체 정산서로 대조하고, 맞지 않으면 매장 Agent가 CEO에게 보고합니다.</div></Card>
       </div>
       <div className="grid g2" style={{ marginTop: 14 }}>
         {d.items.map((it, i) => (

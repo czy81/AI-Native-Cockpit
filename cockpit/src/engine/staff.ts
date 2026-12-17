@@ -10,11 +10,11 @@ export interface Field {
   key: string; label: string; unit: Unit; main?: boolean; hint?: string;
   type?: FieldType; lock?: boolean; keep?: boolean;
   calc?: (n: Record<string, number>) => number | null;
-  section?: string; // 分两段的点位（星沙湾）：属于哪一段
+  section?: string; // 分两段的点位（별모래만）：属于哪一段
   custom?: CustomField; // 店长加的
   drop?: FieldDrop; // 在删：等批准 / 已删
 }
-/** 表单的种类：部门的页面类型，外加餐厅（餐厅不是单独的部门，是星沙湾里的一段） */
+/** 表单的种类：部门的页面类型，外加餐厅（餐厅不是单独的部门，是별모래만里的一段） */
 export type FormKind = Template | 'restaurant';
 
 const F = (key: string, label: string, unit: Unit, more: Partial<Field> = {}): Field => ({ key, label, unit, ...more });
@@ -78,11 +78,11 @@ export const FIELDS: Record<FormKind, Field[]> = {
 /** 明细项填了、对应的合计没填：合计＝明细金额加总 */
 const SUM_TO: Record<string, string> = { lines: 'sales', r_lines: 'r_sales' };
 
-/** 一个点位分几段：有板块（星沙湾＝景区 + 餐厅）就按板块分，名字带「餐」的是餐厅 */
+/** 一个点位分几段：有板块（별모래만＝관광지 + 레스토랑）就按板块分，名字带「餐」「레스토랑」「식당」的是餐厅 */
 export function sectionsOf(d: Dept | undefined, it: Item | undefined): { name: string | null; kind: FormKind }[] {
   const t = d?.template ?? 'generic';
   if (!it?.parts?.length) return [{ name: null, kind: t }];
-  return it.parts.map((p) => ({ name: p.name, kind: /餐/.test(p.name) ? 'restaurant' : t }));
+  return it.parts.map((p) => ({ name: p.name, kind: /餐|레스토랑|식당/.test(p.name) ? 'restaurant' : t }));
 }
 
 /** 这个点位的全部上报项：默认项 + 店长加的。all＝连已删的也要（看历史用） */
@@ -133,7 +133,7 @@ export function freshField(w: World, it: Item, key: string, now = Date.now()): b
 /** 店长加一项能用的单位 */
 export const UNITS = ['', '人', '元', '单', '件', '份', '桌', '个', '次', '条', '笔', '分', '%', '小时', '公斤'];
 export const MAX_EXTRA = 30;
-/** 一条明细最多收几行（文创店这种上百件货品的店也够用） */
+/** 一条明细最多收几行（기념품점这种上百件货品的店也够用） */
 export const MAX_LINES = 500;
 
 /* ---------------- 补报 ---------------- */
@@ -201,14 +201,19 @@ export function applySubmitted(it: Item, num: number, day = dateKey()): Item {
   return { ...base, value: shortNum(week, unit), delta: `今天 ${shortNum(num, unit)}`, deltaTone: 'muted' };
 }
 
+/** 韩语指标名 → 表单字段名（长的在前） */
+const KO_LABEL: [string, string][] = [['오늘 입장', '入园'], ['입장권', '门票'], ['평점', '评分'], ['오늘 식사', '就餐'], ['방문객 수', '进店人数'], ['방문', '访问'], ['팔로워', '粉丝'], ['구매', '成交']];
+
 /** 点位卡片上「今日入园」「进店人数」这类小数，跟着上报一起更新（本周、累计的不动） */
 export function mergeMetrics(it: { metrics: Item['metrics']; value: string }, nums: Record<string, number>, fields: Field[]): Item['metrics'] {
-  const norm = (s: string) => s.replace(/今日|今天的|当天/g, '').trim();
+  // 示例数据的指标名是韩语：先换成表单里的中文字段名再比对
+  const ko = (s: string) => KO_LABEL.find(([k]) => s.includes(k))?.[1] ?? s;
+  const norm = (s: string) => ko(s).replace(/今日|今天的|当天/g, '').trim();
   // 第一条「本周…」就是这个点位的主指标，换成混合算出来的本周合计，别和卡片右上角对不上
   let weekDone = false;
   return it.metrics.map(([label, value, sub]) => {
-    if (!weekDone && /^本周/.test(label)) { weekDone = true; return [label, it.value, sub] as Item['metrics'][number]; }
-    if (/本周|上周|累计|承载|客单|成交率|毛利/.test(label)) return [label, value, sub] as Item['metrics'][number];
+    if (!weekDone && /^(本周|이번 주)/.test(label)) { weekDone = true; return [label, it.value, sub] as Item['metrics'][number]; }
+    if (/本周|上周|累计|承载|客单|成交率|毛利|이번 주|지난주|누적|수용|객단가|전환율|총이익/.test(label)) return [label, value, sub] as Item['metrics'][number];
     const n = norm(label);
     if (n.length < 2) return [label, value, sub] as Item['metrics'][number];
     const f = fields.find((x) => { if (x.type === 'text' || x.type === 'lines') return false; const fn = norm(x.label); return fn === n || fn.includes(n) || n.includes(fn); });

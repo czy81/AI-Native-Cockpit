@@ -357,7 +357,7 @@ function Form({ me, acc, dept, item, onSwitch }: { me: Me; acc: Acc | null; dept
 const SUM_HINT: Record<string, string> = { sales: 'lines', r_sales: 'r_lines' };
 
 /* ---------------- 明细行：货品 / 菜品，一行一个 ----------------
-   货品多的店（文创店上百件）：清单自动记住，只填今天卖了的；超过 8 件有搜索，超过 30 件先收起；可以从收银表格整段粘贴 */
+   货品多的店（기념품점上百件）：清单自动记住，只填今天卖了的；超过 8 件有搜索，超过 30 件先收起；可以从收银表格整段粘贴 */
 const PAGE = 30;
 function Lines({ f, rows, catalog, total, set, stock, onUpload }: { f: Field; rows: Row[]; catalog: { name: string; price: number }[]; total: number; set: (r: Row[]) => void;
   stock?: Map<string, number | null>; onUpload?: () => void }) {
@@ -435,7 +435,7 @@ function Lines({ f, rows, catalog, total, set, stock, onUpload }: { f: Field; ro
       {pasting && (
         <div className="acc-add">
           <div className="staff-hint">从收银系统或表格复制，每行一件：名称 数量 金额（金额可以不写，按上次单价算）。清单里有的货品会更新，没有的会加进去。</div>
-          <textarea id={`${f.key}-paste`} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={'明信片\t3\t8400\n帆布包\t1\t12600'} />
+          <textarea id={`${f.key}-paste`} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={'엽서\t3\t8400\n에코백\t1\t12600'} />
           <div className="row"><button className="btn" onClick={() => setPasting(false)}>取消</button><button className="btn pri-o" disabled={!paste.trim()} onClick={doPaste}>填进去</button></div>
         </div>
       )}
